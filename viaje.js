@@ -9,6 +9,11 @@
     salida     tramo que empieza ese día después de estar en "lugar" (ej. viaje nocturno)
     confirmar  true si la fecha o la ciudad todavía no está definida
 
+  Vuelos: cualquier tramo acepta un tercer dato con el vuelo (todo en hora local de cada ciudad):
+    ["luanda", "avion", { vuelo: "DT748", aerolinea: "TAAG", de: "GRU", a: "NBJ",
+                          sale: "2026-12-25T18:05", llega: "2026-12-26T06:40" }]
+    No poner códigos de reserva: este archivo es público.
+
   Medios: "avion", "bus", "tren", "tierra" (por tierra, sin definir)
 */
 window.VIAJE = {
@@ -60,7 +65,7 @@ window.VIAJE = {
     { fecha: "2026-12-22", lugar: "iguazu", llegada: [["iguazu", "avion"]], texto: "De Salta a Puerto Iguazú." },
     { fecha: "2026-12-23", lugar: "saopaulo", llegada: [["foz", "tierra"], ["saopaulo", "avion"]], texto: "Cruce a Foz do Iguaçu y viaje a São Paulo." },
     { fecha: "2026-12-24", lugar: "saopaulo", texto: "Nochebuena en São Paulo." },
-    { fecha: "2026-12-25", lugar: "saopaulo", salida: ["luanda", "avion"], texto: "Navidad y salida hacia África." },
+    { fecha: "2026-12-25", lugar: "saopaulo", salida: ["luanda", "avion", { vuelo: "DT748", aerolinea: "TAAG", de: "GRU", a: "NBJ", sale: "2026-12-25T18:05", llega: "2026-12-26T06:40" }], texto: "Navidad y salida hacia África." },
     { fecha: "2026-12-26", lugar: "luanda", salida: ["lisboa", "avion"], texto: "Llegada a Luanda, recorrido por la ciudad y salida hacia Portugal." },
     { fecha: "2026-12-27", lugar: "lisboa", salida: ["madrid", "bus"], texto: "Recorrido por Lisboa y viaje nocturno en colectivo hacia Madrid." },
     { fecha: "2026-12-28", lugar: "madrid", texto: "Llegada a Madrid y visita al Museo Reina Sofía." },

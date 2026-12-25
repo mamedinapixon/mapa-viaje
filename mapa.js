@@ -10,18 +10,32 @@
 
   /* ---------- Fechas ---------- */
   // "?fecha=2027-01-15" en la dirección permite ver la página como si fuera ese día.
-  const fechaPrueba = new URLSearchParams(location.search).get("fecha");
-  const fechaEn = (tz) => fechaPrueba || new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  // "?ahora=2026-12-26T00:30Z" fija también la hora, para probar los vuelos.
+  const parametros = new URLSearchParams(location.search);
+  const horaPrueba = parametros.get("ahora");
+  const fechaPrueba = horaPrueba ? null : parametros.get("fecha");
+  const ahora = () => (horaPrueba ? new Date(horaPrueba) : fechaPrueba ? utc(fechaPrueba) : new Date()).getTime();
+  const fechaEn = (tz) => fechaPrueba || new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(ahora());
   const utc = (f) => new Date(f + "T12:00:00Z");
   const largo = (f) => utc(f).toLocaleDateString("es-AR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
   const corto = (f) => f.slice(8) + "/" + f.slice(5, 7);
 
   // Usa la hora local del lugar donde están. -1: todavía no salieron. DIAS.length: ya terminó.
   function calcularHoy() {
+    const t = enVuelo();
+    if (t) return t.dia;
     if (fechaEn(LUGARES[DIAS[ULTIMO].lugar].tz) > DIAS[ULTIMO].fecha) return DIAS.length;
     for (let i = ULTIMO; i >= 0; i--) if (fechaEn(LUGARES[DIAS[i].lugar].tz) >= DIAS[i].fecha) return i;
     return -1;
   }
+  // Pasa "2026-12-25T18:05" en la hora local de una zona a un instante real.
+  function instante(local, tz) {
+    const base = Date.parse(local + "Z");
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(base).map((x) => [x.type, x.value]));
+    return 2 * base - Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}Z`);
+  }
+  // Tramo que están volando ahora según el horario (no es la posición real del avión).
+  const enVuelo = () => TRAMOS.find((t) => t.vuelo && ahora() >= t.sale && ahora() < t.llega);
   const enRango = (i) => Math.max(0, Math.min(ULTIMO, i));
 
   /* ---------- Tramos ---------- */
@@ -46,8 +60,9 @@
   const TRAMOS = [];
   let desde = origen;
   DIAS.forEach((d, dia) => {
-    const agregar = ([hasta, medio], tipo) => {
-      TRAMOS.push({ i: TRAMOS.length, dia, tipo, desde, hasta, medio, ...arco(LUGARES[desde].pos, LUGARES[hasta].pos) });
+    const agregar = ([hasta, medio, vuelo], tipo) => {
+      const horas = vuelo && { vuelo, sale: instante(vuelo.sale, LUGARES[desde].tz), llega: instante(vuelo.llega, LUGARES[hasta].tz) };
+      TRAMOS.push({ i: TRAMOS.length, dia, tipo, desde, hasta, medio, ...horas, ...arco(LUGARES[desde].pos, LUGARES[hasta].pos) });
       desde = hasta;
     };
     (d.llegada || []).forEach((t) => agregar(t, "llegada"));
@@ -92,7 +107,31 @@
     });
   }
 
+  // Vuelos que salen o llegan el día elegido
+  function pintarVuelos() {
+    const caja = $("vuelos");
+    caja.textContent = "";
+    const crear = (tag, texto = "", clase = "") => Object.assign(document.createElement(tag), { textContent: texto, className: clase });
+    for (const t of TRAMOS) {
+      const v = t.vuelo, f = DIAS[dia].fecha;
+      if (!v || (t.dia !== dia && v.llega.slice(0, 10) !== f)) continue;
+      const punta = (lugar, codigo, cuando) => {
+        const s = crear("span");
+        s.append(crear("b", cuando.slice(11)), `${nombre(lugar)} (${codigo})`, crear("br"), crear("small", corto(cuando.slice(0, 10))));
+        return s;
+      };
+      const div = crear("div", "", "vuelo"), tramo = crear("div", "", "tramo"), a = crear("a", "Ver estado del vuelo");
+      tramo.append(punta(t.desde, v.de, v.sale), crear("span", "→"), punta(t.hasta, v.a, v.llega));
+      a.href = `https://www.airnavradar.com/data/flights/${encodeURIComponent(v.vuelo)}`;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      div.append(crear("strong", `Vuelo ${v.vuelo}, ${v.aerolinea}`), tramo, crear("small", "Horario programado, en hora local de cada ciudad."), crear("br"), a);
+      caja.append(div);
+    }
+  }
+
   function pintarPanel(kmHechos) {
+    pintarVuelos();
     const d = DIAS[dia], cuando = $("cuando");
     cuando.textContent = "";
     if (dia === hoy) {
@@ -101,7 +140,8 @@
       cuando.append(b);
     }
     cuando.append(`${largo(d.fecha)}, día ${dia + 1} de ${DIAS.length}`);
-    $("lugar").textContent = `${nombre(d.lugar)} ${bandera(d.lugar)}`;
+    const volando = dia === hoy && enVuelo();
+    $("lugar").textContent = volando ? `Volando a ${nombre(volando.hasta)} ${bandera(volando.hasta)}` : `${nombre(d.lugar)} ${bandera(d.lugar)}`;
     $("texto").textContent = d.texto + (d.confirmar ? " (por confirmar)" : "");
 
     const prox = salidaDe(dia) || TRAMOS.find((t) => t.dia > dia);
@@ -109,6 +149,9 @@
     if (hoy === -1 && dia === 0) {
       const faltan = Math.round((utc(d.fecha) - utc(fechaEn(LUGARES[origen].tz))) / 864e5);
       aviso = faltan === 1 ? "Falta 1 día para salir" : `Faltan ${faltan} días para salir`;
+    } else if (dia === hoy && enVuelo()) {
+      const t = enVuelo();
+      aviso = `En vuelo hacia ${nombre(t.hasta)}, según el horario`;
     } else if (prox) {
       aviso = prox.dia === dia ? `Después salen hacia ${nombre(prox.hasta)} ${MEDIO[prox.medio]}` : `Próximo destino: ${nombre(prox.hasta)}, ${corto(DIAS[prox.dia].fecha)}`;
     } else if (hoy > ULTIMO) aviso = "¡Viaje completado!";
@@ -223,8 +266,20 @@
     pintarRuta(hechosEn(i));
     ubicar(d.lugar, i === hoy ? `Están acá: ${nombre(d.lugar)}` : `${corto(d.fecha)} ${nombre(d.lugar)}`);
     vehiculo.getElement().hidden = true;
+    if (i === hoy && enVuelo()) return ubicarVuelo(enVuelo());
     const s = salidaDe(i), viajes = s ? [s] : llegadasDe(i);
     if (viajes.length && !quieto) bucle(viajes, mia);
+  }
+
+  // Avión quieto en el punto del tramo que corresponde a la hora actual.
+  function ubicarVuelo(t) {
+    pintarRuta(t.i);
+    const p = moverVehiculo(t, (ahora() - t.sale) / (t.llega - t.sale));
+    map.getSource("avance").setData(linea([...t.puntos.slice(0, p.i + 1), p.pos]));
+    ubicar(t.desde, `En vuelo a ${nombre(t.hasta)} (estimado)`);
+    map.setFilter("ciudades-nombre", null);
+    marcador.setLngLat(p.pos);
+    acomodarCartel();
   }
 
   async function bucle(viajes, mia) {
@@ -457,10 +512,15 @@
   });
 
   // Si la página queda abierta y cambia el día, se actualiza sola.
+  let volaba = enVuelo();
   function revisarFecha() {
-    const nuevo = calcularHoy();
-    if (nuevo === hoy) return;
+    const nuevo = calcularHoy(), vuela = enVuelo();
     const mirabaHoy = dia === enRango(hoy) && !$("play").classList.contains("andando");
+    if (nuevo === hoy && vuela === volaba) {
+      if (vuela && mirabaHoy && map && !marcador.getElement().hidden) ubicarVuelo(vuela);
+      return;
+    }
+    volaba = vuela;
     hoy = nuevo;
     if (mirabaHoy) mostrar(enRango(hoy));
     else pintarPanel(kmHasta(hechosEn(dia)));

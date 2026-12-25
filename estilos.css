@@ -46,6 +46,12 @@ button { font: inherit; font-weight: 600; color: inherit; border: 0; cursor: poi
 #lugar { font-size: 34px; line-height: 1.08; font-weight: 750; font-stretch: 110%; letter-spacing: -.015em; margin: 8px 0 6px; text-wrap: balance; }
 #proximo { margin-top: 8px; font-weight: 600; }
 #proximo:empty { display: none; }
+.vuelo { margin-top: 12px; padding: 10px 12px; border-radius: 9px; background: #edf0f5; font-size: 14px; }
+.vuelo .tramo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0 10px; align-items: center; margin: 4px 0; }
+.vuelo .tramo b { display: block; font-size: 20px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.vuelo .tramo span:last-child { text-align: right; }
+.vuelo small { color: var(--suave); font-size: 13px; }
+.vuelo a { display: inline-block; padding: 6px 0 2px; color: #b32c12; font-weight: 650; }
 #cifras { margin-top: 10px; font-size: 14px; color: var(--suave); font-variant-numeric: tabular-nums; }
 #verLista { display: none; }
 
