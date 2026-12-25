@@ -1,0 +1,155 @@
+:root {
+  --noche: #14233b;
+  --tinta: #14233b;
+  --suave: #56647a;
+  --papel: #fff;
+  --linea: #dfe4ea;
+  --ruta: #d93a1c;
+  --hoy: #ffc42e;
+  --panel: 340px;
+  --borde: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; overflow: hidden; }
+body {
+  font: 400 15px/1.45 Archivo, system-ui, sans-serif;
+  color: var(--tinta);
+  background: radial-gradient(circle at 60% 45%, #2b4570, var(--noche) 70%);
+}
+
+button { font: inherit; font-weight: 600; color: inherit; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--hoy); outline-offset: 2px; }
+
+#mapa { position: fixed; inset: 0; }
+#aviso {
+  position: fixed; top: 40%; left: calc(var(--panel) + 48px); right: 32px;
+  color: #fff; text-align: center; font-size: 17px;
+}
+
+/* Panel */
+#panel {
+  position: fixed; z-index: 2;
+  top: var(--borde); left: var(--borde); bottom: var(--borde);
+  width: var(--panel);
+  display: flex; flex-direction: column;
+  background: var(--papel); border-radius: 14px; overflow: hidden;
+}
+#estado { padding: 20px 20px 16px; border-bottom: 1px solid var(--linea); }
+#cuando { font-weight: 600; font-size: 14px; color: var(--suave); }
+#cuando b {
+  display: inline-block; padding: 1px 8px; margin-right: 6px;
+  background: var(--hoy); color: var(--tinta); border-radius: 5px; font-weight: 700;
+}
+#lugar { font-size: 34px; line-height: 1.08; font-weight: 750; font-stretch: 110%; letter-spacing: -.015em; margin: 8px 0 6px; text-wrap: balance; }
+#proximo { margin-top: 8px; font-weight: 600; }
+#proximo:empty { display: none; }
+#cifras { margin-top: 10px; font-size: 14px; color: var(--suave); font-variant-numeric: tabular-nums; }
+#verLista { display: none; }
+
+#lista { list-style: none; padding: 4px 0 12px; overflow-y: auto; overscroll-behavior: contain; flex: 1; min-height: 0; }
+.pais {
+  position: sticky; top: -4px; z-index: 1;
+  padding: 12px 20px 6px; background: var(--papel);
+  font-weight: 700; font-size: 15px;
+}
+.dia {
+  position: relative; width: 100%; padding: 8px 20px 8px 46px;
+  background: none; text-align: left; font-weight: 400;
+  display: grid; grid-template-columns: 50px 1fr; gap: 0 8px;
+}
+.dia:hover { background: #f3f5f8; }
+.dia:focus-visible { outline-offset: -3px; }
+.dia[aria-current] { background: #fff3d3; }
+.dia time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.dia small { grid-column: 2; font-size: 13px; color: var(--suave); }
+.dia::before { /* recorrido */
+  content: ""; position: absolute; left: 26px; top: 0; bottom: 0; border-left: 2px dashed #b4bdca;
+}
+.dia::after {
+  content: ""; position: absolute; left: 21px; top: 13px; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--papel); border: 2px solid #8a96a8;
+}
+.dia.pasado::before { border-left: 2px solid var(--ruta); }
+.dia.pasado::after { background: var(--ruta); border-color: var(--ruta); }
+.dia.actual::after { background: var(--hoy); border-color: var(--tinta); }
+
+/* Botones de vista */
+#vistas { position: fixed; z-index: 2; top: var(--borde); right: var(--borde); display: flex; gap: 8px; }
+#vistas button, #hoy { min-height: 40px; padding: 0 14px; border-radius: 9px; background: var(--papel); white-space: nowrap; }
+#vistas button:hover, #hoy:hover { background: #e9edf3; }
+
+/* Línea de tiempo */
+#controles {
+  position: fixed; z-index: 2;
+  left: calc(var(--panel) + var(--borde) * 2); right: var(--borde); bottom: 36px;
+  max-width: 720px; margin: 0 auto;
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 12px; background: var(--papel); border-radius: 14px;
+}
+#play { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--ruta); display: grid; place-items: center; }
+#play:hover { background: #bb2e13; }
+#play svg { width: 22px; fill: #fff; }
+.i-pausa, .andando .i-play { display: none; }
+.andando .i-pausa { display: inline; }
+#linea { position: relative; flex: 1; min-width: 0; padding-bottom: 12px; }
+#dia {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 26px;
+  background: none; cursor: pointer; --p: 0%;
+}
+#dia::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--ruta) var(--p), #d5dbe4 var(--p)); }
+#dia::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--ruta) var(--p), #d5dbe4 var(--p)); }
+#dia::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--hoy); border: 3px solid var(--tinta); }
+#dia::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--hoy); border: 3px solid var(--tinta); }
+#marcaHoy { position: absolute; bottom: -4px; transform: translateX(-50%); font-size: 12px; font-weight: 700; pointer-events: none; }
+
+/* Sobre el mapa */
+.aca { pointer-events: none; }
+.aca .punto { width: 20px; height: 20px; border-radius: 50%; background: var(--hoy); border: 4px solid var(--tinta); position: relative; }
+.aca .punto::before, .aca .punto::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%;
+  background: var(--hoy); z-index: -1; animation: pulso 2.4s ease-out infinite;
+}
+.aca .punto::after { animation-delay: 1.2s; }
+@keyframes pulso { from { transform: scale(1); opacity: .75; } to { transform: scale(3.6); opacity: 0; } }
+.aca .cartel {
+  position: absolute; bottom: 32px; left: 50%; transform: translateX(calc(-50% + var(--corre, 0px)));
+  padding: 5px 11px; border-radius: 8px; background: var(--tinta); color: #fff;
+  font-weight: 650; font-size: 14px; white-space: nowrap;
+}
+.aca .cartel::after {
+  content: ""; position: absolute; top: 100%; left: calc(50% - var(--corre, 0px)); margin-left: -6px;
+  border: 6px solid transparent; border-top-color: var(--tinta); border-bottom: 0;
+}
+.vehiculo { width: 34px; height: 34px; pointer-events: none; }
+.vehiculo svg { width: 100%; height: 100%; display: block; fill: var(--tinta); stroke: #fff; stroke-width: 1.6; paint-order: stroke; }
+
+.maplibregl-ctrl-bottom-right { z-index: 1; }
+
+@media (max-width: 760px) {
+  :root { --borde: 10px; }
+  #panel {
+    top: auto; right: var(--borde); width: auto;
+    bottom: max(var(--borde), env(safe-area-inset-bottom));
+    max-height: 72dvh; padding-bottom: 66px;
+  }
+  #estado { padding: 14px 16px 10px; border: 0; }
+  #lugar { font-size: 27px; margin: 4px 0; }
+  #proximo, #cifras { margin-top: 4px; }
+  #verLista { display: block; flex: none; min-height: 44px; margin: 0 16px; border-radius: 9px; background: #edf0f5; }
+  #lista { display: none; }
+  .abierto #lista { display: block; }
+  #controles {
+    left: var(--borde); right: var(--borde); bottom: max(var(--borde), env(safe-area-inset-bottom));
+    background: none; padding: 8px 14px; gap: 10px;
+  }
+  #hoy { background: #edf0f5; padding: 0 11px; }
+  #aviso { left: 24px; right: 24px; top: 25%; }
+  .maplibregl-ctrl-bottom-right { top: 60px; bottom: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aca .punto::before, .aca .punto::after { animation: none; transform: scale(2); opacity: .35; }
+}

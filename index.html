@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#14233b">
+  <title>Nuestro viaje por Europa, África y Asia</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main id="mapa" aria-label="Mapa del recorrido"></main>
+  <p id="aviso" role="status" hidden></p>
+
+  <aside id="panel" aria-label="Itinerario">
+    <section id="estado">
+      <p id="cuando"></p>
+      <h1 id="lugar"></h1>
+      <p id="texto"></p>
+      <p id="proximo"></p>
+      <p id="cifras"></p>
+    </section>
+    <button id="verLista" type="button" aria-expanded="false" aria-controls="lista">Ver itinerario</button>
+    <ol id="lista"></ol>
+  </aside>
+
+  <div id="vistas">
+    <button id="verTodo" type="button">Ver todo</button>
+    <button id="acercar" type="button">Acercar</button>
+  </div>
+
+  <div id="controles">
+    <button id="play" type="button" aria-label="Reproducir el recorrido">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l13-7.5z"/><path class="i-pausa" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+    </button>
+    <div id="linea">
+      <input id="dia" type="range" min="0" step="1" aria-label="Día del viaje">
+      <span id="marcaHoy" aria-hidden="true">hoy</span>
+    </div>
+    <button id="hoy" type="button">Ir a hoy</button>
+  </div>
+
+  <script src="viaje.js"></script>
+  <script src="mapa.js"></script>
+</body>
+</html>
