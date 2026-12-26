@@ -107,14 +107,14 @@
     });
   }
 
-  // Vuelos que salen o llegan el día elegido
+  // Vuelos que salen o llegan el día elegido. Los que ya terminaron no se muestran.
   function pintarVuelos() {
     const caja = $("vuelos");
     caja.textContent = "";
     const crear = (tag, texto = "", clase = "") => Object.assign(document.createElement(tag), { textContent: texto, className: clase });
     for (const t of TRAMOS) {
       const v = t.vuelo, f = DIAS[dia].fecha;
-      if (!v || (t.dia !== dia && v.llega.slice(0, 10) !== f)) continue;
+      if (!v || ahora() >= t.llega || (t.dia !== dia && v.llega.slice(0, 10) !== f)) continue;
       const punta = (lugar, codigo, cuando) => {
         const s = crear("span");
         s.append(crear("b", cuando.slice(11)), `${nombre(lugar)} (${codigo})`, crear("br"), crear("small", corto(cuando.slice(0, 10))));
