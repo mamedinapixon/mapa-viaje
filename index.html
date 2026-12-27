@@ -22,6 +22,7 @@
       <h1 id="lugar"></h1>
       <p id="texto"></p>
       <p id="proximo"></p>
+      <p id="hora"></p>
       <div id="vuelos"></div>
       <p id="cifras"></p>
     </section>
@@ -44,6 +45,43 @@
     </div>
     <button id="hoy" type="button">Ir a hoy</button>
   </div>
+
+  <button id="abrirCharla" type="button" aria-haspopup="dialog">
+    <img src="cara.webp" alt="" width="60" height="60"><span>¿Dónde están?</span>
+  </button>
+
+  <dialog id="charla" aria-label="Dónde están">
+    <div id="globo">
+      <button id="cerrarCharla" type="button" aria-label="Cerrar">×</button>
+      <div id="dichos" aria-live="polite"></div>
+    </div>
+    <svg id="personaje" viewBox="0 0 1199 1312" data-boca="0" role="img" aria-label="Personaje que cuenta el viaje">
+      <image href="personaje.webp" width="1199" height="1312"/>
+      <!-- Bocas abiertas, dibujadas sobre la original -->
+      <g class="boca b1">
+        <path fill="#fba973" d="M462 384C490 430 550 420 574 354Z"/>
+        <path fill="#5a1412" d="M459 380C500 378 540 366 576 346C566 388 497 420 459 380Z"/>
+        <path fill="#fff" d="M476 380C505 378 540 366 566 353C552 374 505 389 476 380Z"/>
+        <path fill="none" stroke="#d3713f" stroke-width="5" stroke-linecap="round" d="M500 415Q530 415 552 401"/>
+      </g>
+      <g class="boca b2">
+        <path fill="#fba973" d="M462 384C485 440 560 430 576 354Z"/>
+        <path fill="#5a1412" d="M459 380C500 378 540 366 576 346C578 408 494 446 459 380Z"/>
+        <path fill="#d8504c" d="M487 407C505 392 540 384 560 387C545 416 508 425 487 407Z"/>
+        <path fill="#fff" d="M474 380C505 378 540 366 568 352C556 376 505 391 474 380Z"/>
+        <path fill="none" stroke="#d3713f" stroke-width="5" stroke-linecap="round" d="M505 429Q533 428 553 414"/>
+      </g>
+      <g class="boca linea" fill="none" stroke="#4a1a0c" stroke-width="5" stroke-linecap="round">
+        <path d="M458 380C500 378 540 366 577 346"/>
+        <path class="b1" d="M459 380C497 420 566 388 576 346"/>
+        <path class="b2" d="M459 380C494 446 578 408 576 346"/>
+      </g>
+      <g class="parpado">
+        <path fill="#fba973" stroke="#fba973" stroke-width="7" d="M517 257C522 233 566 217 584 244Q552 268 517 257ZM396 294C400 265 440 255 451 274Q430 300 396 294Z"/>
+        <path fill="none" stroke="#1a0f0c" stroke-width="6" stroke-linecap="round" d="M515 259Q552 273 588 246M393 296Q430 307 455 276"/>
+      </g>
+    </svg>
+  </dialog>
 
   <script src="viaje.js"></script>
   <script src="mapa.js"></script>

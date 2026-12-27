@@ -60,6 +60,82 @@ window.VIAJE = {
     berlin:     { nombre: "Berlín",        pais: "de", pos: [13.405, 52.52],      tz: "Europe/Berlin" },
   },
 
+  // Lo que cuenta el personaje sobre cada lugar
+  DATOS: {
+    salta: {
+      info: "Le dicen \"La Linda\" y su centro conserva edificios de la época colonial.",
+      curiosidad: "De acá sale el Tren a las Nubes, que llega a un viaducto a unos 4.200 metros de altura.",
+    },
+    iguazu: {
+      info: "Es la puerta de entrada a las Cataratas del Iguazú, del lado argentino.",
+      curiosidad: "Las cataratas tienen unos 275 saltos. El más grande es la Garganta del Diablo, de unos 80 metros.",
+    },
+    saopaulo: {
+      info: "Es una de las ciudades más industrializadas de Sudamérica, con una importante actividad metalúrgica.",
+      curiosidad: "Tiene una de las comunidades japonesas más grandes fuera de Japón.",
+    },
+    luanda: {
+      info: "Es la capital de Angola, un gran productor de petróleo. Se habla portugués.",
+      curiosidad: "La moneda se llama kwanza, como el río más importante del país.",
+    },
+    lisboa: {
+      info: "Es la capital de Portugal, una ciudad de colinas y tranvías junto al río Tajo.",
+      curiosidad: "Tiene la librería en actividad más antigua del mundo: Bertrand, abierta en 1732.",
+    },
+    madrid: {
+      info: "Es la capital de España. En el Museo Reina Sofía está el Guernica de Picasso.",
+      curiosidad: "Acá está Botín, el restaurante más antiguo del mundo según el Guinness: abrió en 1725.",
+    },
+    palermo: {
+      info: "Es la capital de Sicilia, con una mezcla de arquitectura árabe y normanda.",
+      curiosidad: "Su Teatro Massimo es el teatro de ópera más grande de Italia.",
+    },
+    florencia: {
+      info: "Es la cuna del Renacimiento. Acá está el David de Miguel Ángel.",
+      curiosidad: "La cúpula de su catedral tiene más de 4 millones de ladrillos.",
+    },
+    venecia: {
+      info: "Está construida sobre más de cien islas pequeñas, unidas por canales y puentes.",
+      curiosidad: "No circulan autos: hasta las ambulancias son lanchas.",
+    },
+    roma: {
+      info: "Es la capital de Italia, con más de 2.700 años de historia. Adentro tiene otro país: el Vaticano.",
+      curiosidad: "Las monedas que la gente tira en la Fontana di Trevi se juntan y se donan.",
+    },
+    guiza: {
+      info: "Acá están las pirámides y la Esfinge, al lado de El Cairo, la capital de Egipto.",
+      curiosidad: "La Gran Pirámide tiene unos 4.500 años y fue la construcción más alta del mundo durante más de 3.800.",
+    },
+    capadocia: {
+      info: "Es famosa por sus chimeneas de hadas, unas rocas con formas increíbles, y por los globos al amanecer.",
+      curiosidad: "Tiene ciudades subterráneas. En la de Derinkuyu podían refugiarse unas 20.000 personas.",
+    },
+    estambul: {
+      info: "Es la ciudad más grande de Turquía. Antes se llamó Bizancio y Constantinopla.",
+      curiosidad: "Está en dos continentes: una parte en Europa y otra en Asia, separadas por el Bósforo.",
+    },
+    atenas: {
+      info: "Es la capital de Grecia y la cuna de la democracia. La domina la Acrópolis, con el Partenón.",
+      curiosidad: "Acá se hicieron los primeros Juegos Olímpicos modernos, en 1896.",
+    },
+    bratislava: {
+      info: "Es la capital de Eslovaquia, a orillas del Danubio.",
+      curiosidad: "Limita con dos países, Austria y Hungría. Viena queda a unos 60 kilómetros.",
+    },
+    viena: {
+      info: "Es la capital de Austria y de la música clásica: acá vivieron Mozart y Beethoven.",
+      curiosidad: "Tiene el zoológico más antiguo del mundo todavía abierto, de 1752.",
+    },
+    berlin: {
+      info: "Es la capital de Alemania. Un muro la dividió desde 1961 hasta 1989.",
+      curiosidad: "Dicen que tiene más puentes que Venecia.",
+    },
+    barcelona: {
+      info: "Es la capital de Cataluña, junto al Mediterráneo, y la ciudad de Gaudí.",
+      curiosidad: "La Sagrada Familia se empezó a construir en 1882.",
+    },
+  },
+
   DIAS: [
     { fecha: "2026-12-21", lugar: "salta", llegada: [["salta", "tierra"]], texto: "Arranca el viaje: de Tucumán a Salta." },
     { fecha: "2026-12-22", lugar: "iguazu", llegada: [["iguazu", "avion"]], texto: "De Salta a Puerto Iguazú." },

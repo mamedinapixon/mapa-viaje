@@ -2,7 +2,7 @@
   const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs";
   const ESTILO = "https://tiles.openfreemap.org/styles/positron"; // datos de OpenStreetMap, sin clave
 
-  const { DIAS, LUGARES, PAISES, origen } = window.VIAJE;
+  const { DIAS, LUGARES, PAISES, DATOS, origen } = window.VIAJE;
   const $ = (id) => document.getElementById(id);
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const chico = matchMedia("(max-width: 760px)");
@@ -130,7 +130,87 @@
     }
   }
 
+  /* ---------- Hora ---------- */
+  const TZ_AR = "America/Argentina/Buenos_Aires";
+  const horaEn = (tz) => new Intl.DateTimeFormat("es-AR", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(ahora());
+  function diferencia(tz) {
+    const local = new Date(ahora()).toISOString().slice(0, 16); // la misma hora de reloj en las dos zonas
+    const h = (instante(local, TZ_AR) - instante(local, tz)) / 36e5;
+    if (!h) return "La misma hora que en Argentina";
+    const n = Math.abs(h);
+    return `${n.toLocaleString("es-AR")} ${n === 1 ? "hora" : "horas"} ${h > 0 ? "más" : "menos"} que en Argentina`;
+  }
+  // Destino si están volando; si no, el lugar del día elegido
+  const lugarElegido = () => (dia === hoy && enVuelo()?.hasta) || DIAS[dia].lugar;
+  function pintarHora() {
+    const id = lugarElegido(), { tz } = LUGARES[id], det = document.createElement("small");
+    det.textContent = diferencia(tz);
+    $("hora").textContent = LUGARES[id].pais === "ar" ? `🇦🇷 ${horaEn(TZ_AR)}` : `${bandera(id)} ${horaEn(tz)} · 🇦🇷 ${horaEn(TZ_AR)}`;
+    $("hora").append(det);
+  }
+
+  /* ---------- Personaje ---------- */
+  let hablando = false, charla = 0; // cambia para cortar lo que está diciendo
+  const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function dichos() {
+    const id = lugarElegido(), l = LUGARES[id], p = PAISES[l.pais], d = DATOS[id];
+    const crear = (tag, texto = "") => Object.assign(document.createElement(tag), { textContent: texto });
+    const donde = `${l.nombre}, ${p.nombre}\u00a0${p.bandera}\u2060`;
+    const saludo = dia === hoy ? (enVuelo() ? `¡Están volando a ${donde}!` : `¡Están en ${donde}!`)
+      : dia < hoy ? `El ${corto(DIAS[dia].fecha)} estuvieron en ${donde}` : `El ${corto(DIAS[dia].fecha)} van a estar en ${donde}`;
+    const relojes = crear("div");
+    relojes.className = "relojes";
+    for (const [flag, nom, tz] of [["🇦🇷", "Argentina", TZ_AR], [p.bandera, l.nombre, l.tz]]) {
+      const s = crear("span", `${flag} ${nom}`);
+      s.append(crear("b", horaEn(tz)));
+      relojes.append(s);
+    }
+    const lineas = [crear("p", saludo), relojes, crear("p", `${diferencia(l.tz)}.`)];
+    if (d) {
+      const c = crear("p");
+      c.append(crear("strong", "¿Sabías que…? "), d.curiosidad);
+      lineas.push(crear("p", d.info), c);
+    }
+    return lineas;
+  }
+
+  async function hablar() {
+    const mia = ++charla, caja = $("dichos"), cara = $("personaje");
+    const lineas = dichos();
+    caja.textContent = "";
+    cara.dataset.boca = 0;
+    if (quieto) return caja.append(...lineas);
+    hablando = true;
+    await pausa(650);
+    for (const linea of lineas) {
+      if (mia !== charla) return;
+      caja.append(linea);
+      caja.scrollTop = caja.scrollHeight;
+      const fin = performance.now() + Math.max(900, linea.textContent.length * 38);
+      while (performance.now() < fin) {
+        const antes = +cara.dataset.boca;
+        cara.dataset.boca = (antes + 1 + Math.floor(Math.random() * 2)) % 3; // siempre cambia de posición
+        await pausa(85 + Math.random() * 60);
+        if (mia !== charla) return;
+      }
+      cara.dataset.boca = 0;
+      await pausa(300);
+      if (mia !== charla) return;
+    }
+    hablando = false;
+  }
+  // Muestra de una vez lo que falta decir.
+  function completar() {
+    if (!hablando) return;
+    hablando = false;
+    charla++;
+    $("personaje").dataset.boca = 0;
+    $("dichos").replaceChildren(...dichos());
+  }
+
   function pintarPanel(kmHechos) {
+    pintarHora();
     pintarVuelos();
     const d = DIAS[dia], cuando = $("cuando");
     cuando.textContent = "";
@@ -525,8 +605,25 @@
     if (mirabaHoy) mostrar(enRango(hoy));
     else pintarPanel(kmHasta(hechosEn(dia)));
   }
-  setInterval(revisarFecha, 60000);
-  document.addEventListener("visibilitychange", () => document.hidden || revisarFecha());
+  const actualizar = () => { revisarFecha(); pintarHora(); };
+  setInterval(actualizar, 20000);
+  document.addEventListener("visibilitychange", () => document.hidden || actualizar());
+
+  $("abrirCharla").onclick = () => {
+    if ($("play").classList.contains("andando")) { frenar(); mostrar(dia); }
+    $("charla").showModal();
+    hablar();
+  };
+  $("cerrarCharla").onclick = () => $("charla").close();
+  $("charla").onclose = () => { charla++; $("personaje").dataset.boca = 0; };
+  // Tocar el globo completa el texto; tocar afuera cierra.
+  $("charla").onclick = (e) => {
+    if (e.target.closest("#cerrarCharla")) return;
+    if (e.target.closest("#globo")) completar();
+    else if (!e.target.closest("#personaje")) $("charla").close();
+  };
+  // En el celular el botón flota justo arriba del panel, que cambia de alto.
+  new ResizeObserver(() => document.body.style.setProperty("--altoPanel", $("panel").offsetHeight + "px")).observe($("panel"));
 
   iniciarMapa().catch((e) => {
     console.error(e);
