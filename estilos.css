@@ -39,6 +39,8 @@ button { font: inherit; font-weight: 600; color: inherit; border: 0; cursor: poi
 }
 #estado { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 20px 20px 16px; border-bottom: 1px solid var(--linea); }
 #titulo { font-size: 18px; line-height: 1.2; font-weight: 750; font-stretch: 110%; margin-bottom: 8px; }
+#titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+#visitas { font-size: 13px; font-weight: 500; font-stretch: 100%; color: var(--suave); font-variant-numeric: tabular-nums; }
 #cuando { font-weight: 600; font-size: 14px; color: var(--suave); }
 #cuando b {
   display: inline-block; padding: 1px 8px; margin-right: 6px;

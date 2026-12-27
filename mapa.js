@@ -631,6 +631,20 @@
   // En el celular el botón flota justo arriba del panel, que cambia de alto.
   new ResizeObserver(() => document.body.style.setProperty("--altoPanel", $("panel").offsetHeight + "px")).observe($("panel"));
 
+  // Visitas: una por dispositivo y por día, y solo en la página publicada. Si el servicio falla, no se muestra nada.
+  async function contarVisita() {
+    const clave = "periplo-visita", fecha = new Date().toLocaleDateString("sv");
+    let vista;
+    try { vista = localStorage.getItem(clave) === fecha; } catch { vista = true; }
+    const sumar = location.hostname.endsWith("github.io") && !navigator.webdriver && !vista;
+    const r = await fetch(`https://abacus.jasoncameron.dev/${sumar ? "hit" : "get"}/periplo2027/visitas`, { referrerPolicy: "no-referrer" });
+    if (!r.ok) return;
+    const { value } = await r.json();
+    if (sumar) localStorage.setItem(clave, fecha);
+    if (value > 0) $("visitas").textContent = value === 1 ? "1 visita" : `${value.toLocaleString("es-AR")} visitas`;
+  }
+  contarVisita().catch(() => {});
+
   iniciarMapa().catch((e) => {
     console.error(e);
     $("aviso").textContent = "No se pudo cargar el mapa. Revisá la conexión y volvé a abrir la página; el itinerario se puede ver igual.";
