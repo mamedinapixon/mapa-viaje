@@ -501,6 +501,12 @@
       m.once("style.load", () => { clearTimeout(limite); ok(); });
     });
     m.setProjection({ type: "globe" });
+    // En el celular los créditos tapan el cartel: se pliegan solos en su botón (i).
+    if (chico.matches) m.once("idle", () => setTimeout(() => {
+      const creditos = document.querySelector(".maplibregl-ctrl-attrib");
+      creditos?.classList.remove("maplibregl-compact-show");
+      creditos?.removeAttribute("open");
+    }, 5000));
 
     // Colores propios y nombres en español sobre el estilo base
     m.setPaintProperty("background", "background-color", "#f6f1e4");
